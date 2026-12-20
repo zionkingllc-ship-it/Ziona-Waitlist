@@ -1,3 +1,5 @@
+//app.tsx file
+
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -13,6 +15,7 @@ import PrivacyPolicy from "./pages/PrivacyPolicy";
 import TermsOfService from "./pages/TermsOfService";
 import CommunityGuidelines from "./pages/CommunityGuidelines";
 import NotFound from "./pages/NotFound";
+import AnalyticsTracker from "./analytics/AnalyticsTracker";
 
 const queryClient = new QueryClient();
 
@@ -40,6 +43,8 @@ const App = () => (
       <Toaster />
       <Sonner />
       <BrowserRouter>
+        <AnalyticsTracker />
+
         <Routes>
           <Route element={<AppLayout />}>
             <Route path="/" element={<Index />} />
