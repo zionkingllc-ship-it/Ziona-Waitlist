@@ -3,6 +3,7 @@ import AboutHighlightCard from "@/components/AboutHighlightCard";
 import ContactSection from "@/components/ContactSection";
 import { aboutHighlights, aboutVision } from "@/data/aboutHighlights";
 import aboutVideo from "@/assets/lv_0_20260521130550.mp4";
+import { trackVideoPlay } from "@/analytics/events";
 
 const About = () => {
   return (
@@ -10,7 +11,7 @@ const About = () => {
       <Navbar />
       <main className="pt-15 lg:pt-20">
         <div className="px-4 lg:px-20">
-          <div className="flex flex-col lg:flex-row gap-6">
+          <div data-analytics-section="about-intro" className="flex flex-col lg:flex-row gap-6">
             <img src="/ziona-vector.png" alt="ziona-vector" className="mt-5 lg:mt-0 w-[370px] lg:w-[628px]" loading="lazy" decoding="async" />
             <div className="w-full lg:w-[628px]">
               <p className="text-base lg:text-lg font-normal mb-6">Ziona is designed to become a global digital community where Christians connect, create faith-centred content, build meaningful relationships, and grow spiritually. Experience a true Christian social app without the distractions, hostility, and algorithmic suppression often experienced on mainstream platforms.</p>
@@ -19,8 +20,13 @@ const About = () => {
                 and mentorship and discipleship environments</p>
             </div>
           </div>
-          <div className="mt-10 overflow-hidden rounded-[1.5rem] border border-neutral-border-secondary bg-neutral-background-secondary shadow-[0_18px_40px_rgba(17,12,23,0.08)] lg:mt-14">
-            <video className="aspect-video w-full bg-black object-cover object-[center_55%]" controls preload="metadata">
+          <div data-analytics-section="about-video" className="mt-10 overflow-hidden rounded-[1.5rem] border border-neutral-border-secondary bg-neutral-background-secondary shadow-[0_18px_40px_rgba(17,12,23,0.08)] lg:mt-14">
+            <video
+              className="aspect-video w-full bg-black object-cover object-[center_55%]"
+              controls
+              preload="metadata"
+              onPlay={() => trackVideoPlay("about-video")}
+            >
               <source src={aboutVideo} type="video/mp4" />
               Your browser does not support the video tag.
             </video>

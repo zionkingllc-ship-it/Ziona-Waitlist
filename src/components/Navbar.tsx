@@ -44,6 +44,9 @@ const Navbar = () => {
                   key={link.label}
                   to={link.to}
                   end={link.end}
+                  data-analytics-support={link.label === "Support" ? "true" : undefined}
+                  data-analytics-cta={link.label === "Support" ? "true" : undefined}
+                  data-analytics-location="navbar"
                   className={({ isActive }) =>
                     `text-lg leading-6 transition-colors ${isActive
                       ? "font-medium text-primary-brand"
@@ -58,7 +61,12 @@ const Navbar = () => {
             <div className="flex flex-1 justify-end items-center gap-2">
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="navbarCta" className="hidden font-inter sm:inline-flex">
+                  <Button
+                    variant="navbarCta"
+                    className="hidden font-inter sm:inline-flex"
+                    data-analytics-cta="true"
+                    data-analytics-location="navbar"
+                  >
                     Download the app
                   </Button>
                 </DropdownMenuTrigger>
@@ -69,6 +77,9 @@ const Navbar = () => {
                       href="https://apps.apple.com/ng/app/ziona/id6768301878"
                       target="_blank"
                       rel="noreferrer"
+                      data-analytics-platform="ios"
+                      data-analytics-cta="true"
+                      data-analytics-location="navbar"
                       className="flex items-center gap-3 rounded-xl px-4 py-3 hover:bg-neutral-background-secondary"
                     >
                       <TbBrandAppleFilled className="h-5 w-5 text-black" />
@@ -83,6 +94,9 @@ const Navbar = () => {
                       href="https://play.google.com/store/apps/details?id=com.zionking.ziona"
                       target="_blank"
                       rel="noreferrer"
+                      data-analytics-platform="android"
+                      data-analytics-cta="true"
+                      data-analytics-location="navbar"
                       className="flex items-center gap-3 rounded-xl px-4 py-3 hover:bg-neutral-background-secondary"
                     >
                       <img src={playstore} alt="Play Store" className="h-6 w-6" loading="lazy" decoding="async" />
@@ -120,6 +134,9 @@ const Navbar = () => {
                           <NavLink
                             to={link.to}
                             end={link.end}
+                            data-analytics-support={link.label === "Support" ? "true" : undefined}
+                            data-analytics-cta={link.label === "Support" ? "true" : undefined}
+                            data-analytics-location="navbar"
                             className={({ isActive }) =>
                               `rounded-2xl px-4 py-3 text-base transition-colors ${isActive
                                 ? "bg-primary-brand/10 font-medium text-primary-brand"
@@ -134,7 +151,12 @@ const Navbar = () => {
                     </div>
                     <div className="mt-8">
                       <SheetClose asChild>
-                        <Button variant="navbarCta" className="w-full font-inter">
+                        <Button
+                          variant="navbarCta"
+                          className="w-full font-inter"
+                          data-analytics-cta="true"
+                          data-analytics-location="navbar"
+                        >
                           Download the app
                         </Button>
                       </SheetClose>

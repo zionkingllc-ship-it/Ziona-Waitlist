@@ -5,7 +5,7 @@ import { creativeSliderImages } from "@/data/creativeSliderImages";
 
 const WhatWeDoSection = () => {
   return (
-    <section className="mx-auto py-24 sm:py-32">
+    <section data-analytics-section="home-what-we-do" className="mx-auto py-24 sm:py-32">
       <div className="mx-auto max-w-[96rem] px-4 lg:px-12">
         <h3 className="text-center font-bree text-4xl font-normal lg:text-6xl">
           A Community of Creatives for Christ

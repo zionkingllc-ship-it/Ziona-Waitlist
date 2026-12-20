@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { FaInstagram, FaFacebook, FaLinkedin } from "react-icons/fa";
+import { trackGenerateLead } from "@/analytics/events";
 
 const SUBMIT_CONTACT_MUTATION = `
   mutation SubmitContact($name: String!, $email: String!, $message: String!, $honeypot: String!) {
@@ -122,6 +123,7 @@ const Contact = () => {
           ? `Your message has been sent successfully. Ticket ${payload.ticketId} has been created.`
           : "Your message has been sent successfully.",
       });
+      trackGenerateLead("contact");
       setFormState({
         name: "",
         email: "",
@@ -142,25 +144,28 @@ const Contact = () => {
       <Navbar />
       <main className="pt-15 lg:pt-20">
         <h3 className="justify-start text-center text-4xl lg:text-6xl font-normal font-bree mb-8 lg:mb-16">Get in touch with us</h3>
-        <div className="hidden lg:block">
+        <div data-analytics-section="contact-desktop" className="hidden lg:block">
           <div className="flex items-start justify-between gap-12 px-4 lg:px-20">
             <div className="flex flex-col">
               <img src="/ziona-vector.png" alt="ziona-vector" loading="lazy" decoding="async" />
               <div className="flex items-center px-[54px] justify-evenly mt-2">
                 <a
                   href="https://www.instagram.com/ziona.app?igsh=bmR3aXV5ZGx3ZHo1"
+                  data-analytics-location="contact-page"
                   className="flex items-center gap-2 rounded-full transition duration-200 hover:scale-110 hover:opacity-90 active:scale-95"
                 >
                   <FaInstagram className="size-6" />
                 </a>
                 <a
                   href="https://www.facebook.com/share/1UN2Xjh7mF/"
+                  data-analytics-location="contact-page"
                   className="flex items-center gap-1 rounded-full transition duration-200 hover:scale-110 hover:opacity-90 active:scale-95"
                 >
                   <FaFacebook className="size-6" />
                 </a>
                 <a
                   href="https://www.linkedin.com/company/zionas/"
+                  data-analytics-location="contact-page"
                   className="flex items-center gap-1 rounded-full transition duration-200 hover:scale-110 hover:opacity-90 active:scale-95"
                 >
                   <FaLinkedin className="size-6" />
@@ -223,14 +228,21 @@ const Contact = () => {
                   {submissionState.message}
                 </p>
               ) : null}
-              <Button type="submit" variant="navbarCta" className="w-full" disabled={isSubmitting}>
+              <Button
+                type="submit"
+                variant="navbarCta"
+                className="w-full"
+                disabled={isSubmitting}
+                data-analytics-cta="true"
+                data-analytics-location="contact-form"
+              >
                 {isSubmitting ? "Sending..." : "Send message"}
               </Button>
             </form>
           </div>
           <ContactSection />
         </div>
-        <div className="block px-4 lg:hidden">
+        <div data-analytics-section="contact-mobile" className="block px-4 lg:hidden">
           <form className="mx-auto my-8 flex max-w-xl flex-col gap-5" onSubmit={handleSubmit}>
             <div className="flex flex-col gap-3">
               <label htmlFor="contact-name-mobile" className="text-base font-medium text-neutral-text-primary">
@@ -279,7 +291,14 @@ const Contact = () => {
                 {submissionState.message}
               </p>
             ) : null}
-            <Button type="submit" variant="navbarCta" className="w-full" disabled={isSubmitting}>
+            <Button
+              type="submit"
+              variant="navbarCta"
+              className="w-full"
+              disabled={isSubmitting}
+              data-analytics-cta="true"
+              data-analytics-location="contact-form"
+            >
               {isSubmitting ? "Sending..." : "Send message"}
             </Button>
           </form>

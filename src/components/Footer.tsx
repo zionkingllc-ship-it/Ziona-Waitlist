@@ -72,6 +72,7 @@ const Footer = () => {
                     target="_blank"
                     rel="noreferrer"
                     aria-label={label}
+                    data-analytics-location="footer"
                     className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-white/[0.14] text-white transition-colors hover:bg-white/20"
                   >
                     <Icon className="h-6 w-6" />
@@ -132,6 +133,7 @@ const Footer = () => {
                       target="_blank"
                       rel="noreferrer"
                       aria-label={label}
+                      data-analytics-location="footer"
                       className="text-white transition-opacity hover:opacity-80"
                     >
                       <Icon className="h-7 w-7" />

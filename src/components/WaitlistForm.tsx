@@ -3,6 +3,11 @@ import { trackStandardEvent } from "../lib/pixel";
 import { Copy, Share2 } from "lucide-react";
 import { toast } from "sonner";
 import { usePostHog } from "posthog-js/react";
+import {
+  trackGenerateLead,
+  trackOutboundClick,
+  trackSocialClick,
+} from "@/analytics/events";
 
 interface WaitlistFormProps {
   simplified?: boolean;
@@ -56,6 +61,7 @@ const WaitlistForm = ({ simplified = false }: WaitlistFormProps) => {
       setStatus("success");
       window.history.pushState(null, '', '?signup=success');
       trackStandardEvent('Lead', { content_name: 'Waitlist Signup' });
+      trackGenerateLead("waitlist");
       posthog.capture('waitlist_submission_success');
     } catch (error) {
       console.error("Submission error:", error);
@@ -76,8 +82,11 @@ const WaitlistForm = ({ simplified = false }: WaitlistFormProps) => {
 
   const handleWhatsAppShare = () => {
     const shareText = "I just joined the Ziona waitlist — a faith-centered social platform. Join me: https://ziona.app";
+    const shareLink = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
     posthog.capture('share_whatsapp_clicked');
-    window.open(`https://wa.me/?text=${encodeURIComponent(shareText)}`, '_blank');
+    trackSocialClick("WhatsApp", "https://wa.me/", "waitlist-success");
+    trackOutboundClick("https://wa.me/", "wa.me");
+    window.open(shareLink, '_blank');
   };
 
   if (status === "success") {
@@ -99,6 +108,8 @@ const WaitlistForm = ({ simplified = false }: WaitlistFormProps) => {
           <div className="flex flex-col gap-2">
             <button
               onClick={handleWhatsAppShare}
+              data-analytics-location="waitlist-success"
+              data-analytics-cta="true"
               className="flex items-center justify-center gap-2 w-full py-3 px-4 bg-[#25D366] hover:bg-[#20bd5a] text-white rounded-xl font-semibold transition-colors"
             >
               <Share2 size={18} />
@@ -174,6 +185,8 @@ const WaitlistForm = ({ simplified = false }: WaitlistFormProps) => {
       <button
         type="submit"
         disabled={status === "submitting"}
+        data-analytics-cta="true"
+        data-analytics-location="waitlist-form"
         className={`w-full rounded-xl px-6 py-4 text-base font-semibold text-primary-foreground transition-all duration-150 hover:shadow-lg hover:shadow-primary/25 hover:scale-[1.02] hover:-translate-y-px active:scale-[0.98] active:translate-y-0 ${status === "submitting"
           ? "bg-primary/70 cursor-not-allowed"
           : "bg-primary hover:bg-primary-dark"

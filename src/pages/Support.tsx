@@ -1,4 +1,4 @@
-import { useEffect, useState, FormEvent } from "react";
+import { useEffect, useRef, useState, FormEvent } from "react";
 import { useLocation } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import { Button } from "@/components/ui/button";
@@ -14,6 +14,7 @@ import image108 from "@/assets/image 108.png"
 import image107 from "@/assets/image 107.png"
 import image96 from "@/assets/image 96.png"
 import { getSupportPaymentRedirectState } from "@/lib/supportPaymentRedirect";
+import { trackBeginCheckout, trackSupportAmountSelect } from "@/analytics/events";
 
 type DonationType = "ONE_TIME" | "MONTHLY";
 
@@ -42,6 +43,7 @@ const Support = () => {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submissionState, setSubmissionState] = useState<DonationSubmissionState | null>(null);
+  const lastTrackedAmountRef = useRef<string | null>(null);
 
   useEffect(() => {
     const redirectState = getSupportPaymentRedirectState(window.location.href);
@@ -120,6 +122,11 @@ const Support = () => {
         throw new Error("Invalid checkout URL received from server.");
       }
 
+      const paymentAmount = Number(amount);
+      if (Number.isFinite(paymentAmount) && paymentAmount > 0) {
+        trackBeginCheckout(paymentAmount, "USD");
+      }
+
       // Close the form modal and redirect to Stripe checkout
       setIsFormModalOpen(false);
       window.location.href = data.checkoutUrl;
@@ -136,7 +143,7 @@ const Support = () => {
     <div className="min-h-screen bg-white">
       <Navbar />
       <main className="pt-15 lg:pt-20 mt-5 lg:mt-0">
-        <section className="flex flex-col lg:flex-row items-center justify-center px-4 lg:px-20 gap-6">
+        <section data-analytics-section="support-intro" className="flex flex-col lg:flex-row items-center justify-center px-4 lg:px-20 gap-6">
           <div className="flex flex-col gap-6">
             <h3 className="text-center lg:text-left text-[#1a131c] text-4xl lg:text-6xl font-normal font-bree">Grow Something Meaningful Together</h3>
             <p className="text-center lg:text-left text-[#423348] text-2xl font-normal">Ziona is built to be a space where faith, connection, and encouragement can thrive—freely and openly for everyone. Your support helps us keep it that way, while building new ways for people to grow in faith and community.</p>
@@ -144,6 +151,9 @@ const Support = () => {
               type="button"
               variant="navbarCta"
               className="mt-6 w-full lg:w-[438px]"
+              data-analytics-support="true"
+              data-analytics-cta="true"
+              data-analytics-location="support-intro"
               onClick={() => {
                 const element = document.getElementById("support-options");
                 if (element) {
@@ -156,7 +166,7 @@ const Support = () => {
           </div>
           <img src={image107} alt="sample-image" loading="lazy" decoding="async" />
         </section>
-        <section className="mt-[60px] px-4 lg:px-16 py-24 bg-gradient-to-b from-[#faf2e5] from 20% to-[#fdf5ef] inline-flex flex-col justify-start items-start gap-10 overflow-hidden">
+        <section data-analytics-section="support-mission" className="mt-[60px] px-4 lg:px-16 py-24 bg-gradient-to-b from-[#faf2e5] from 20% to-[#fdf5ef] inline-flex flex-col justify-start items-start gap-10 overflow-hidden">
           <h3 className="self-stretch justify-start text-[#1a131c] text-4xl lg:text-6xl font-normal font-bree">Build With Us, Keep It Free for Everyone</h3>
           <p className="self-stretch justify-start text-[#423348] text-sm lg:text-2xl font-normal">We’ve chosen to keep Ziona free so anyone, anywhere, can access a positive Christian community. No subscriptions. No locked features. Just a space to connect and grow in faith.</p>
           <div className="flex flex-col-reverse lg:flex-row gap-8 lg:gap-[38px]">
@@ -167,7 +177,7 @@ const Support = () => {
             </div>
           </div>
         </section>
-        <section className="mt-[60px] px-4 lg:px-16 inline-flex flex-col justify-start items-start gap-10 overflow-hidden">
+        <section data-analytics-section="support-impact" className="mt-[60px] px-4 lg:px-16 inline-flex flex-col justify-start items-start gap-10 overflow-hidden">
           <div className="flex flex-col-reverse lg:flex-row lg:justify-between gap-8 lg:gap-[38px]">
             <img src={image108} alt="sample-image" className="rounded-3xl" loading="lazy" decoding="async" />
             <div className="">
@@ -184,7 +194,7 @@ const Support = () => {
             </div>
           </div>
         </section>
-        <section id="support-options" className="flex flex-col items-center px-4 lg:px-16 mt-[91px] lg:mt-[113px]">
+        <section id="support-options" data-analytics-section="support-options" className="flex flex-col items-center px-4 lg:px-16 mt-[91px] lg:mt-[113px]">
           <h3 className="self-stretch text-center text-[#1a131c] text-3xl lg:text-6xl font-normal font-bree">Choose How You’d Like to Support</h3>
           <div className="mt-8 lg:mt-[56px] mx-auto flex flex-col lg:flex-row items-center justify-center gap-[30px] lg:gap-[23px]">
             <div className="w-80 h-[218px] lg:h-[322px] self-stretch rounded-xl bg-[var(--primary-brand)] px-6 py-5 inline-flex flex-col items-start">
@@ -196,6 +206,9 @@ const Support = () => {
                 type="button"
                 variant="navbarCta"
                 className="mt-6 w-full bg-white text-black hover:bg-white/90 lg:mt-auto"
+                data-analytics-support="true"
+                data-analytics-cta="true"
+                data-analytics-location="support-options"
                 onClick={() => handleSupportClick("ONE_TIME")}
               >
                 Support once
@@ -210,6 +223,9 @@ const Support = () => {
                 type="button"
                 variant="navbarCta"
                 className="mt-6 w-full bg-white text-black hover:bg-white/90 lg:mt-auto"
+                data-analytics-support="true"
+                data-analytics-cta="true"
+                data-analytics-location="support-options"
                 onClick={() => handleSupportClick("MONTHLY")}
               >
                 Support monthly
@@ -217,7 +233,7 @@ const Support = () => {
             </div>
           </div>
         </section>
-        <section className="flex flex-col lg:flex-row mt-[43px] lg:mt-[86px] bg-gradient-to-b from-[#faf2e5] from 20% to-[#fdf5ef] px-4 py-8 lg:px-16 lg:py-24 gap-12 lg:gap-8">
+        <section data-analytics-section="support-early-supporters" className="flex flex-col lg:flex-row mt-[43px] lg:mt-[86px] bg-gradient-to-b from-[#faf2e5] from 20% to-[#fdf5ef] px-4 py-8 lg:px-16 lg:py-24 gap-12 lg:gap-8">
           <div className="max-w-auto lg:max-w-[650px] lg:h-80 px-8 py-5 bg-white rounded-xl inline-flex flex-col justify-start gap-4">
             <h3 className="justify-start text-[#1a131c] text-3xl lg:text-6xl font-normal font-bree">For Early Supporters</h3>
             <p className="self-stretch justify-start text-[#1a131c] text-base lg:text-lg font-normal">If you choose to support Ziona, you’re not just contributing—you’re helping shape what it becomes.</p>
@@ -293,6 +309,19 @@ const Support = () => {
                     max="100000000"
                     className="h-14 rounded-xl border-neutral-border-secondary bg-neutral-background-secondary px-4 text-base"
                     value={formState.amount}
+                    onBlur={(event) => {
+                      const amount = event.target.value.trim();
+                      const numericAmount = Number(amount);
+                      if (
+                        amount &&
+                        amount !== lastTrackedAmountRef.current &&
+                        Number.isFinite(numericAmount) &&
+                        numericAmount > 0
+                      ) {
+                        lastTrackedAmountRef.current = amount;
+                        trackSupportAmountSelect(numericAmount, "USD");
+                      }
+                    }}
                     onChange={(event) =>
                       setFormState((currentState) => ({ ...currentState, amount: event.target.value }))
                     }
@@ -312,7 +341,14 @@ const Support = () => {
                       Cancel
                     </Button>
                   </DialogClose>
-                  <Button type="submit" variant="navbarCta" className="flex-1" disabled={isSubmitting}>
+                  <Button
+                    type="submit"
+                    variant="navbarCta"
+                    className="flex-1"
+                    disabled={isSubmitting}
+                    data-analytics-cta="true"
+                    data-analytics-location="support-modal"
+                  >
                     {isSubmitting ? "Processing..." : "Complete donation"}
                   </Button>
                 </div>
