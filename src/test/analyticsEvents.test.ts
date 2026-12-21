@@ -2,11 +2,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const reactGaMocks = vi.hoisted(() => ({
   event: vi.fn(),
+  initialize: vi.fn(),
 }));
 
 vi.mock("react-ga4", () => ({
   default: {
     event: reactGaMocks.event,
+    initialize: reactGaMocks.initialize,
   },
 }));
 
@@ -15,6 +17,7 @@ describe("GA4 custom events", () => {
     vi.stubEnv("GA_MEASUREMENT_ID", "G-TEST");
     vi.resetModules();
     vi.clearAllMocks();
+    window.history.replaceState({}, "", "/");
   });
 
   it("sends typed custom events and deduplicates purchases by transaction ID", async () => {
@@ -57,5 +60,30 @@ describe("GA4 custom events", () => {
       page_path: "/contact?utm_campaign=spring",
       page_title: document.title,
     });
+  });
+
+  it("enables GA4 debug mode only when the debug query parameter is present", async () => {
+    window.history.replaceState({}, "", "/?ga_debug=1");
+    const { initializeGA } = await import("../analytics/ga");
+
+    initializeGA();
+    initializeGA();
+
+    expect(reactGaMocks.initialize).toHaveBeenCalledTimes(1);
+    expect(reactGaMocks.initialize).toHaveBeenCalledWith(
+      expect.any(String),
+      { gaOptions: { send_page_view: false, debug_mode: true } },
+    );
+  });
+
+  it("does not enable GA4 debug mode on normal visits", async () => {
+    const { initializeGA } = await import("../analytics/ga");
+
+    initializeGA();
+
+    expect(reactGaMocks.initialize).toHaveBeenCalledWith(
+      expect.any(String),
+      { gaOptions: { send_page_view: false } },
+    );
   });
 });

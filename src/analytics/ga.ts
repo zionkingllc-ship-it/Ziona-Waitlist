@@ -37,9 +37,11 @@ export const initializeGA = () => {
     return;
   }
 
+  const debugMode = new URLSearchParams(window.location.search).get("ga_debug") === "1";
   ReactGA.initialize(GA_MEASUREMENT_ID, {
     gaOptions: {
       send_page_view: false,
+      ...(debugMode ? { debug_mode: true } : {}),
     },
   });
   isInitialized = true;
